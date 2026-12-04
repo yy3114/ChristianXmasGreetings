@@ -103,6 +103,23 @@ svg.anat{height:min(48vh,400px);max-width:100%;overflow:visible;will-change:tran
 .zh .nw{white-space:nowrap}
 .zh .st{color:var(--berry);font-size:.55em;vertical-align:middle;margin:0 .5em}
 
+/* Advent blessing cards: four candles (Hope, Peace, Joy, Love) */
+.bless .term::after{content:none}
+.bless .term{color:var(--snow);letter-spacing:.16em}
+.bless .acr{font-size:clamp(3.4rem,17vw,5.4rem)}
+.bless .eng{font-size:clamp(1.15rem,5vw,1.5rem);line-height:1.3}
+.bless .verse-zh{font-size:clamp(1.02rem,4.4vw,1.2rem);letter-spacing:.06em;line-height:1.7}
+.bless .verse-zh::before,.bless .verse-zh::after{content:none}
+.bless .verse-zh cite{display:block;margin-top:.5rem;font-style:normal;font-size:.75rem;letter-spacing:.25em;color:var(--mist)}
+.candles{display:flex;gap:14px;align-items:flex-end;height:44px}
+.candles i{position:relative;width:9px;height:26px;border-radius:2px;background:linear-gradient(90deg,#c9b8e8,#f3f6f4 50%,#b8a6dc)}
+.candles i:nth-child(3){background:linear-gradient(90deg,#e8a6b8,#fbe2ea 50%,#d896ac)}
+.candles i::before{content:"";position:absolute;left:50%;top:-14px;width:8px;height:13px;margin-left:-4px;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;
+  background:radial-gradient(circle at 50% 70%,#fff8d6,#ffc95a 45%,#ff7a2a 80%);box-shadow:0 0 12px #ffcf6a,0 0 24px #ffb24a88;opacity:0;transform-origin:50% 100%}
+.card.on .candles i.on::before{opacity:1;animation:flick 1.4s ease-in-out infinite alternate}
+.candles i:nth-child(2)::before{animation-delay:-.4s!important}.candles i:nth-child(3)::before{animation-delay:-.8s!important}
+@keyframes flick{0%{transform:scale(1,1) rotate(-2deg)}50%{transform:scale(.92,1.08) rotate(2deg)}100%{transform:scale(1.04,.94) rotate(-1deg)}}
+
 /* Finale sign-off */
 .fin-cap p{font-size:clamp(1.3rem,5.6vw,1.7rem)}
 .fin-cap .sign{font-family:var(--en);font-style:italic;font-size:clamp(1.05rem,4.4vw,1.3rem);line-height:1.35;color:var(--mist)}
@@ -203,28 +220,28 @@ svg.anat{height:min(48vh,400px);max-width:100%;overflow:visible;will-change:tran
       </div>
     </div>
 
-    <div class="sc card" data-from="26" data-to="31.5">
+    <div class="sc card bless" data-from="26" data-to="31.5">
       <div class="tilt"><div class="flipper">
-        <div class="face front"><div class="acr"><span>B</span><span>P</span><span>H</span></div><div class="term">良性攝護腺肥大</div></div>
-        <div class="face back"><div class="acr-s">BPH</div><div class="eng"><i>B</i>e <i>P</i>eaceful &amp; <i>H</i>appy</div><div class="zh long"><span class="nw"><span class="st">✦</span>願你平安喜樂<span class="st">✦</span></span></div></div>
+        <div class="face front"><div class="candles" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div><div class="acr"><span>H</span><span>O</span><span>P</span><span>E</span></div><div class="term">降臨節第一支蠟燭・盼望</div></div>
+        <div class="face back"><div class="acr-s">HOPE</div><div class="eng">Now the God of <i>hope</i> fill you with all joy and peace</div><div class="zh verse-zh">但願使人有盼望的神，<br>將諸般的喜樂、平安<br>充充足足地賜給你們<cite>羅馬書 15:13</cite></div></div>
       </div></div>
     </div>
-    <div class="sc card" data-from="31.5" data-to="37">
+    <div class="sc card bless" data-from="31.5" data-to="37">
       <div class="tilt"><div class="flipper">
-        <div class="face front"><div class="acr"><span>P</span><span>S</span><span>A</span></div><div class="term">攝護腺特定抗原</div></div>
-        <div class="face back"><div class="acr-s">PSA</div><div class="eng"><i>P</i>eace, <i>S</i>miles &amp; <i>A</i>bundance</div><div class="zh long"><span class="nw"><span class="st">✦</span>願你平安、常笑、</span><span class="nw">豐盛有餘<span class="st">✦</span></span></div></div>
+        <div class="face front"><div class="candles" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></div><div class="acr"><span>P</span><span>E</span><span>A</span><span>C</span><span>E</span></div><div class="term">降臨節第二支蠟燭・平安</div></div>
+        <div class="face back"><div class="acr-s">PEACE</div><div class="eng">Unto us a child is born &hellip; the Prince of <i>Peace</i></div><div class="zh verse-zh">因有一嬰孩為我們而生，<br>他名稱為……和平的君<cite>以賽亞書 9:6</cite></div></div>
       </div></div>
     </div>
-    <div class="sc card" data-from="37" data-to="42.5">
+    <div class="sc card bless" data-from="37" data-to="42.5">
       <div class="tilt"><div class="flipper">
-        <div class="face front"><div class="acr"><span>O</span><span>A</span><span>B</span></div><div class="term">膀胱過動症</div></div>
-        <div class="face back"><div class="acr-s">OAB</div><div class="eng"><i>O</i>verflowing with <i>A</i>bundant <i>B</i>lessings</div><div class="zh long"><span class="nw"><span class="st">✦</span>滿滿祝福，</span><span class="nw">幸福滿溢<span class="st">✦</span></span></div></div>
+        <div class="face front"><div class="candles" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div><div class="acr"><span>J</span><span>O</span><span>Y</span></div><div class="term">降臨節第三支蠟燭・喜樂</div></div>
+        <div class="face back"><div class="acr-s">JOY</div><div class="eng">I bring you good tidings of great <i>joy</i></div><div class="zh verse-zh">我報給你們大喜的信息，<br>是關乎萬民的<cite>路加福音 2:10</cite></div></div>
       </div></div>
     </div>
-    <div class="sc card" data-from="42.5" data-to="48">
+    <div class="sc card bless" data-from="42.5" data-to="48">
       <div class="tilt"><div class="flipper">
-        <div class="face front"><div class="acr"><span>E</span><span>D</span></div><div class="term">勃起功能障礙</div></div>
-        <div class="face back"><div class="acr-s">ED</div><div class="eng"><i>E</i>njoy <i>D</i>ecember</div><div class="zh long"><span class="nw"><span class="st">✦</span>好好享受十二月<span class="st">✦</span></span></div></div>
+        <div class="face front"><div class="candles" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div><div class="acr"><span>L</span><span>O</span><span>V</span><span>E</span></div><div class="term">降臨節第四支蠟燭・愛</div></div>
+        <div class="face back"><div class="acr-s">LOVE</div><div class="eng">For God so <i>loved</i> the world</div><div class="zh verse-zh">神愛世人，<br>甚至將他的獨生子賜給他們<cite>約翰福音 3:16</cite></div></div>
       </div></div>
     </div>
   </div>
