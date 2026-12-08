@@ -336,20 +336,34 @@ svg.anat{height:min(48vh,400px);max-width:100%;overflow:visible;will-change:tran
   });
 
   // 〈聖誕祝福到你身旁〉（78 秒）取代原本的鈴聲單音旋律；跟著動畫的播放／暫停／拖曳同步
+  const embedded = window.parent !== window;
   const music = (() => {
     const au = new Audio('blessing.mp3?v=1'); au.preload = 'auto';
     let on = false;
     function sync(){
       if (!on){ au.pause(); return; }
-      if (playing){ if (au.ended) au.currentTime = 0; au.play().catch(()=>{}); }
+      if (playing){ if (au.ended) au.currentTime = 0; au.play().catch(()=>{ if (embedded){ on = false; report('blocked'); } }); }
       else if (t < T) au.pause();          // 使用者按暫停才停；動畫自然播完時讓歌唱完
     }
     function seekTo(s){ if (au.duration && s < au.duration) au.currentTime = s; }
-    function toggle(){ on = !on; if (on) seekTo(t); sync(); return on; }   // 中途開聲音：歌接在動畫目前的秒數
-    return {sync,toggle,seekTo,au};
+    function toggle(){ on = !on; if (on) seekTo(t); sync(); report(); return on; }   // 中途開聲音：歌接在動畫目前的秒數
+    function set(v){ if (v !== on) toggle(); else report(); }
+    function report(x){ if (embedded) parent.postMessage({xmasSongState: x || (on ? 'on' : 'off')}, '*'); }
+    return {sync,toggle,seekTo,au,set,isOn:()=>on};
   })();
   const soundBtn = $('#sound');
   soundBtn.addEventListener('click', () => { const on = music.toggle(); soundBtn.setAttribute('aria-pressed', String(!!on)); });
+  // 嵌在聖誕網站裡時：隱藏自己的 ♪ 音樂鍵，改由外層網頁上方的播放鍵控制（同一首、跟畫面同步）
+  if (embedded){
+    soundBtn.hidden = true;
+    addEventListener('message', e => {
+      const d = e.data; if (!d || !d.xmasSong) return;
+      if (d.xmasSong === 'toggle') music.set(!music.isOn());
+      else music.set(d.xmasSong === 'on');
+      soundBtn.setAttribute('aria-pressed', String(music.isOn()));
+    });
+    parent.postMessage({xmasSongState: 'ready'}, '*');
+  }
 
   // snow: soft back layer + large blurred front layer for depth
   function layer(cv, density, rMin, rMax, vMul, blur){
