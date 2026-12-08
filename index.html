@@ -309,7 +309,7 @@ svg.anat{height:min(48vh,400px);max-width:100%;overflow:visible;will-change:tran
 
   function setPlaying(p){
     playing = p;
-    if (p && t >= T) t = 0;
+    if (p && t >= T){ t = 0; music.seekTo(0); }
     playBtn.textContent = p ? '❚❚ 暫停' : (t >= T ? '↻ 重播' : '▶ 播放');
     playBtn.setAttribute('aria-label', p ? '暫停' : (t >= T ? '重播' : '播放'));
     music.sync();
@@ -328,47 +328,25 @@ svg.anat{height:min(48vh,400px);max-width:100%;overflow:visible;will-change:tran
 
   playBtn.addEventListener('click', () => setPlaying(!playing));
   $('#stage').addEventListener('click', () => setPlaying(!playing));
-  function seek(e){ const r = track.getBoundingClientRect(); t = Math.max(0,Math.min(T-0.01,(e.clientX-r.left)/r.width*T)); if(!playing) setPlaying(true); }
+  function seek(e){ const r = track.getBoundingClientRect(); t = Math.max(0,Math.min(T-0.01,(e.clientX-r.left)/r.width*T)); music.seekTo(t); if(!playing) setPlaying(true); }
   track.addEventListener('click', seek);
   track.addEventListener('keydown', e => {
-    if (e.key==='ArrowRight') t = Math.min(T-0.01,t+4);
-    else if (e.key==='ArrowLeft') t = Math.max(0,t-4);
+    if (e.key==='ArrowRight'){ t = Math.min(T-0.01,t+4); music.seekTo(t); }
+    else if (e.key==='ArrowLeft'){ t = Math.max(0,t-4); music.seekTo(t); }
   });
 
-  // "We Wish You a Merry Christmas" (traditional) as soft bells
+  // 〈聖誕祝福到你身旁〉（78 秒）取代原本的鈴聲單音旋律；跟著動畫的播放／暫停／拖曳同步
   const music = (() => {
-    const N = {D4:293.66,E4:329.63,'F#4':369.99,G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33};
-    const mel = [['D4',1],['G4',1],['G4',.5],['A4',.5],['G4',.5],['F#4',.5],['E4',1],['E4',1],['E4',1],['A4',1],['A4',.5],['B4',.5],['A4',.5],['G4',.5],['F#4',1],['D4',1],['D4',1],['B4',1],['B4',.5],['C5',.5],['B4',.5],['A4',.5],['G4',1],['E4',1],['D4',.5],['D4',.5],['E4',1],['A4',1],['F#4',1],['G4',3]];
-    const beat = 0.42;
-    let ctx = null, on = false, i = 0, next = 0, timer = null, gain;
-    function bell(f, at, dur){
-      const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain();
-      o1.type='sine'; o1.frequency.value=f; o2.type='triangle'; o2.frequency.value=f*2;
-      const g2 = ctx.createGain(); g2.gain.value=.18;
-      o1.connect(g); o2.connect(g2).connect(g); g.connect(gain);
-      g.gain.setValueAtTime(0.0001,at); g.gain.exponentialRampToValueAtTime(.5,at+.015); g.gain.exponentialRampToValueAtTime(.0001,at+Math.max(.5,dur*1.6));
-      o1.start(at); o2.start(at); o1.stop(at+dur*1.7+.1); o2.stop(at+dur*1.7+.1);
-    }
-    function tick(){
-      while (next < ctx.currentTime + .25){
-        const [n,b] = mel[i];
-        bell(N[n], next, b*beat);
-        next += b*beat; i = (i+1) % mel.length;
-        if (i === 0) next += beat;
-      }
-    }
+    const au = new Audio('blessing.mp3?v=1'); au.preload = 'auto';
+    let on = false;
     function sync(){
-      if (!ctx) return;
-      if (on && playing){ ctx.resume(); if (!timer){ next = ctx.currentTime+.05; timer = setInterval(tick,80); } }
-      else { clearInterval(timer); timer = null; ctx.suspend(); }
+      if (!on){ au.pause(); return; }
+      if (playing){ if (au.ended) au.currentTime = 0; au.play().catch(()=>{}); }
+      else if (t < T) au.pause();          // 使用者按暫停才停；動畫自然播完時讓歌唱完
     }
-    function toggle(){
-      try{
-        if (!ctx){ ctx = new (window.AudioContext||window.webkitAudioContext)(); gain = ctx.createGain(); gain.gain.value=.22; gain.connect(ctx.destination); }
-      }catch(e){ return false; }
-      on = !on; if(!on) i = i; sync(); return on;
-    }
-    return {sync,toggle};
+    function seekTo(s){ if (au.duration && s < au.duration) au.currentTime = s; }
+    function toggle(){ on = !on; if (on) seekTo(t); sync(); return on; }   // 中途開聲音：歌接在動畫目前的秒數
+    return {sync,toggle,seekTo,au};
   })();
   const soundBtn = $('#sound');
   soundBtn.addEventListener('click', () => { const on = music.toggle(); soundBtn.setAttribute('aria-pressed', String(!!on)); });
