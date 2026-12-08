@@ -348,13 +348,25 @@ svg.anat{height:min(48vh,400px);max-width:100%;overflow:visible;will-change:tran
     function seekTo(s){ if (!au.duration || s < au.duration) au.currentTime = s; }
     function toggle(){ on = !on; if (on) seekTo(t); sync(); report(); return on; }   // 中途開聲音：歌接在動畫目前的秒數
     function set(v){ if (v !== on) toggle(); else report(); }
-    function report(x){ if (embedded) parent.postMessage({xmasSongState: x || (on ? 'on' : 'off'), at: au.currentTime}, '*'); }
+    function report(x, live){ if (embedded) parent.postMessage({xmasSongState: x || (on ? 'on' : 'off'), at: au.currentTime, live: !!live}, '*'); }
     // 外層已經在放這首：從同一秒接著唱，動畫也跳到同一秒（歌比動畫長，超過動畫長度就停在最後一幕、歌繼續）
-    function startAt(s){
+    // 外層在這邊真正出聲之前都不停，所以不會有空檔；ts＝外層送出時的時間，用來補上載入的延遲
+    function startAt(s, ts){
       on = true;
-      if (au.readyState >= 1) au.currentTime = s; else au.addEventListener('loadedmetadata', () => { au.currentTime = t < T ? t : s; }, {once:true});   // 還沒載入就設秒數會被歸零
-      if (s < T){ t = s; if (!playing) setPlaying(true); else sync(); }
-      else { t = T; setPlaying(false); au.play().catch(()=>{ on = false; report('blocked'); }); }
+      const now = () => s + (ts ? Math.max(0, (Date.now() - ts) / 1000) : 0);
+      const go = () => {
+        const x = now(); au.currentTime = x;
+        if (x < T){ t = x; if (!playing) setPlaying(true); else sync(); }
+        else { t = T; setPlaying(false); au.play().catch(()=>{ on = false; report('blocked'); }); }
+        au.addEventListener('playing', () => {          // 開始出聲後再校正一次時間差，校正好才請外層收掉
+          const d = now() - au.currentTime;
+          if (Math.abs(d) > 0.12){
+            au.currentTime = now(); if (t < T) t = au.currentTime;
+            au.addEventListener('seeked', () => setTimeout(() => report('', true), 80), {once:true});
+          } else report('', true);
+        }, {once:true});
+      };
+      if (au.readyState >= 1) go(); else au.addEventListener('loadedmetadata', go, {once:true});   // 還沒載入就設秒數會被歸零
       report();
     }
     if (embedded) au.addEventListener('timeupdate', () => { if (on) report(); });   // 隨時回報秒數，關掉動畫時外層好接著放
@@ -367,7 +379,7 @@ svg.anat{height:min(48vh,400px);max-width:100%;overflow:visible;will-change:tran
     soundBtn.hidden = true;
     addEventListener('message', e => {
       const d = e.data; if (!d || !d.xmasSong) return;
-      if (d.xmasSong === 'on' && typeof d.at === 'number' && d.at > 0.3) music.startAt(d.at);
+      if (d.xmasSong === 'on' && typeof d.at === 'number' && d.at > 0.3) music.startAt(d.at, d.ts);
       else if (d.xmasSong === 'toggle') music.set(!music.isOn());
       else music.set(d.xmasSong === 'on');
       soundBtn.setAttribute('aria-pressed', String(music.isOn()));
