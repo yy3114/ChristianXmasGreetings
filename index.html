@@ -357,7 +357,7 @@ svg.anat{height:min(48vh,400px);max-width:100%;overflow:visible;will-change:tran
     const post = m => parent.postMessage(m, '*');
     addEventListener('message', e => {
       const d = e.data; if (!d || typeof d.xmasClock !== 'number') return;
-      on = !!d.on; if (!on) return;
+      on = !!d.on; $('#sound').setAttribute('aria-pressed', String(on)); if (!on) return;
       const at = d.xmasClock;
       if (at < T){
         if (Math.abs(t - at) > 0.25) t = at;          // 只有差太多才校正，平常讓畫面自己順順地走
@@ -368,13 +368,12 @@ svg.anat{height:min(48vh,400px);max-width:100%;overflow:visible;will-change:tran
     return {
       sync(){ if (playing) post({xmasAnim: 'play', at: t}); else if (t < T) post({xmasAnim: 'pause'}); },
       seekTo(s){ if (on) post({xmasSeek: s}); },
-      toggle(){ return on; }
+      toggle(){ post({xmasSongToggle: true, at: t}); return on; }   // 這裡的 ♪ 音樂鍵：請外層播放／暫停
     };
   };
   const music = embedded ? linked() : solo();
   const soundBtn = $('#sound');
-  soundBtn.addEventListener('click', () => { const on = music.toggle(); soundBtn.setAttribute('aria-pressed', String(!!on)); });
-  if (embedded) soundBtn.hidden = true;           // 由外層網頁上方的播放鍵控制
+  soundBtn.addEventListener('click', () => { const on = music.toggle(); if (!embedded) soundBtn.setAttribute('aria-pressed', String(!!on)); });   // 嵌入時，狀態由外層回報
 
   // snow: soft back layer + large blurred front layer for depth
   function layer(cv, density, rMin, rMax, vMul, blur){
