@@ -257,7 +257,8 @@ svg.anat{height:min(48vh,400px);max-width:100%;overflow:visible;will-change:tran
 
 <script>
 (() => {
-  const T = 54;
+  const K = 1.25;          // 時間軸放慢：原本 54 秒的動畫拉長成 67.5 秒，跟 78 秒的歌差距縮小（每張卡約 6.9 秒）
+  const T = 54*K;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $ = s => document.querySelector(s);
   const scenes = [...document.querySelectorAll('.sc[data-from]')];
@@ -279,6 +280,7 @@ svg.anat{height:min(48vh,400px);max-width:100%;overflow:visible;will-change:tran
   const fmt = s => `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 
   function render(){
+    const t0 = t; { const t = t0/K;   // 以下場景時間都用原本 54 秒的刻度
     for (const el of scenes) el.classList.toggle('on', t >= +el.dataset.from && t < +el.dataset.to);
     const inTract = (t >= 6 && t < 26) || t >= 48;
     tract.classList.toggle('on', inTract);
@@ -302,6 +304,7 @@ svg.anat{height:min(48vh,400px);max-width:100%;overflow:visible;will-change:tran
     anat.style.transform = `rotateY(${ang.toFixed(2)}deg) rotateX(${tx.toFixed(2)}deg)`;
     const sx = Math.sin(ang*Math.PI/180)*20;
     for (const [el,d] of depth) el.style.transform = `translate(${(sx*d).toFixed(2)}px,0)`;
+    }
     fill.style.width = (t/T*100)+'%';
     track.setAttribute('aria-valuenow', Math.round(t));
     timeEl.textContent = `${fmt(t)} / ${fmt(T)}`;
@@ -331,8 +334,8 @@ svg.anat{height:min(48vh,400px);max-width:100%;overflow:visible;will-change:tran
   function seek(e){ const r = track.getBoundingClientRect(); t = Math.max(0,Math.min(T-0.01,(e.clientX-r.left)/r.width*T)); music.seekTo(t); if(!playing) setPlaying(true); }
   track.addEventListener('click', seek);
   track.addEventListener('keydown', e => {
-    if (e.key==='ArrowRight'){ t = Math.min(T-0.01,t+4); music.seekTo(t); }
-    else if (e.key==='ArrowLeft'){ t = Math.max(0,t-4); music.seekTo(t); }
+    if (e.key==='ArrowRight'){ t = Math.min(T-0.01,t+4*K); music.seekTo(t); }
+    else if (e.key==='ArrowLeft'){ t = Math.max(0,t-4*K); music.seekTo(t); }
   });
 
   // 〈聖誕祝福到你身旁〉（78 秒）取代原本的鈴聲單音旋律；跟著動畫的播放／暫停／拖曳同步
