@@ -330,7 +330,7 @@ svg.anat{height:min(48vh,400px);max-width:100%;overflow:visible;will-change:tran
   }
 
   playBtn.addEventListener('click', () => setPlaying(!playing));
-  $('#stage').addEventListener('click', () => setPlaying(!playing));
+  $('#stage').addEventListener('click', () => { if (t >= T) return; setPlaying(!playing); });   // 播完停格：點畫面不重播，只有按「↻ 重播」才從頭
   function seek(e){ const r = track.getBoundingClientRect(); t = Math.max(0,Math.min(T-0.01,(e.clientX-r.left)/r.width*T)); music.seekTo(t); if(!playing) setPlaying(true); }
   track.addEventListener('click', seek);
   track.addEventListener('keydown', e => {
@@ -363,6 +363,7 @@ svg.anat{height:min(48vh,400px);max-width:100%;overflow:visible;will-change:tran
       on = !!d.on; $('#sound').setAttribute('aria-pressed', String(on)); if (!on) return;
       const at = d.xmasClock;
       if (at < T){
+        if (t >= T) return;                           // 已停在最後一幕：外層的歌再怎麼回報秒數都不重來（除非使用者自己按重播／拖曳）
         if (Math.abs(t - at) > 0.25) t = at;          // 只有差太多才校正，平常讓畫面自己順順地走
         if (!playing) setPlaying(true);
       } else if (t < T){ t = T; setPlaying(false); }  // 歌比動畫長：動畫停在最後一幕，歌繼續
