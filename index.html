@@ -42,13 +42,13 @@ body{background:radial-gradient(120% 80% at 50% 0%,var(--night2),var(--night) 70
 .intro small{color:var(--mist);letter-spacing:.3em;font-size:.8rem}
 
 /* Urinary tract scenes */
-.tract{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr auto;align-items:center;justify-items:center;padding-block:3vh 2vh}
+.tract{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;align-items:center;justify-items:center;padding-block:3vh 2vh}
 .top{display:grid;text-align:center;min-height:4.4rem;align-items:end}
 .top>*{grid-area:1/1}
 .eyebrow{letter-spacing:.32em;color:var(--mist);font-size:.82rem}
 .fin-title{font-family:var(--en);font-style:italic;font-weight:600;color:var(--gold);font-size:clamp(2.4rem,10vw,3.8rem);line-height:1;transform:translateY(10px)}
 .fin-title.on{transform:none}
-svg.anat{height:min(48vh,400px);max-width:100%;overflow:visible;will-change:transform}
+svg.anat{height:100%;max-height:min(48vh,400px);min-height:0;max-width:100%;overflow:visible;will-change:transform}
 .tract{perspective:900px}
 .org{opacity:.42;transition:opacity .9s ease}
 .org.lit{opacity:.8}
@@ -137,8 +137,8 @@ svg.anat{height:min(48vh,400px);max-width:100%;overflow:visible;will-change:tran
 .track{flex:1;min-width:0;height:6px;border-radius:3px;background:rgba(147,177,185,.2);cursor:pointer;position:relative}
 .fill{position:absolute;inset:0 auto 0 0;width:0;border-radius:3px;background:linear-gradient(90deg,var(--berry),var(--gold))}
 .time{font-variant-numeric:tabular-nums;color:var(--mist);font-size:.8rem;min-width:4.6em;text-align:right;font-family:system-ui,sans-serif}
-/* 窄螢幕（嵌入手機時）：進度條自成一列在上，按鈕排在下面一列，MV 鍵不會被擠出去 */
-@media (max-width:520px){.bar{flex-wrap:wrap;gap:.5rem .35rem;justify-content:center;padding-top:.55rem;padding-left:10px;padding-right:10px}.bar .track{flex:1 0 100%;order:-1}.bar button{padding:.35rem .6rem;font-size:.8rem}.time{min-width:0;font-size:.72rem}}
+/* 窄螢幕（嵌入手機時）：仍維持一列（控制列不加高，才不會遮到結尾的「麻新泌尿科」）；按鈕縮小、時間字樣隱藏，讓 MV 鍵放得下 */
+@media (max-width:520px){.bar{gap:.4rem;padding-left:10px;padding-right:10px}.bar button{padding:.38rem .6rem;font-size:.8rem}.time{display:none}}
 @media (prefers-reduced-motion:reduce){.tilt,.flipper{transition:none!important}.star{animation:none}.sc,.acr span,.eng,.zh,.hat,.cap{transform:none!important}}
 </style>
 </head>
