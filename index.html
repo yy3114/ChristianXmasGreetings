@@ -131,10 +131,14 @@ svg.anat{height:min(48vh,400px);max-width:100%;overflow:visible;will-change:tran
 .bar button{font:inherit;font-size:.9rem;color:var(--snow);background:rgba(147,177,185,.14);border:1px solid rgba(147,177,185,.3);border-radius:999px;padding:.45rem .9rem;cursor:pointer;white-space:nowrap}
 .bar button:hover{background:rgba(236,198,109,.18)}
 .bar button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#mv{border-color:var(--gold);color:var(--gold)}
+.bar button[hidden]{display:none}
 .bar button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
 .track{flex:1;min-width:0;height:6px;border-radius:3px;background:rgba(147,177,185,.2);cursor:pointer;position:relative}
 .fill{position:absolute;inset:0 auto 0 0;width:0;border-radius:3px;background:linear-gradient(90deg,var(--berry),var(--gold))}
 .time{font-variant-numeric:tabular-nums;color:var(--mist);font-size:.8rem;min-width:4.6em;text-align:right;font-family:system-ui,sans-serif}
+/* 窄螢幕（嵌入手機時）：進度條自成一列在上，按鈕排在下面一列，MV 鍵不會被擠出去 */
+@media (max-width:520px){.bar{flex-wrap:wrap;gap:.5rem .35rem;justify-content:center;padding-top:.55rem;padding-left:10px;padding-right:10px}.bar .track{flex:1 0 100%;order:-1}.bar button{padding:.35rem .6rem;font-size:.8rem}.time{min-width:0;font-size:.72rem}}
 @media (prefers-reduced-motion:reduce){.tilt,.flipper{transition:none!important}.star{animation:none}.sc,.acr span,.eng,.zh,.hat,.cap{transform:none!important}}
 </style>
 </head>
@@ -252,6 +256,7 @@ svg.anat{height:min(48vh,400px);max-width:100%;overflow:visible;will-change:tran
     <div class="track" id="track" role="slider" aria-label="播放進度" aria-valuemin="0" aria-valuemax="54" aria-valuenow="0" tabindex="0"><div class="fill" id="fill"></div></div>
     <span class="time" id="time">0:00 / 0:54</span>
     <button id="sound" type="button" aria-pressed="false">♪ 音樂</button>
+    <button id="mv" type="button" hidden aria-label="看 MV：聖誕祝福到你身旁">▶ MV</button>
   </div>
 </div>
 
@@ -376,6 +381,9 @@ svg.anat{height:min(48vh,400px);max-width:100%;overflow:visible;will-change:tran
     };
   };
   const music = embedded ? linked() : solo();
+  // 「▶ MV」鍵：只在嵌入聖誕網站時出現；動畫先暫停，請外層播放 MV（外層負責把歌停掉，聲音不重疊）
+  const mvBtn = $('#mv');
+  if (embedded){ mvBtn.hidden = false; mvBtn.addEventListener('click', () => { setPlaying(false); parent.postMessage({xmasMV: true}, '*'); }); }
   const soundBtn = $('#sound');
   soundBtn.addEventListener('click', () => { const on = music.toggle(); if (!embedded) soundBtn.setAttribute('aria-pressed', String(!!on)); });   // 嵌入時，狀態由外層回報
 
